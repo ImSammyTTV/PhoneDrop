@@ -1,11 +1,10 @@
 # Changelog
 
-## Unreleased
+## 2.1.2
 
 - Fixed: a malformed message or connection request from another device on the network could freeze the hub
   (the computer other devices connect to) until PhoneDrop was restarted.
-- Updated Electron to 45.3.2 and other dependencies, including a security fix in node-forge.
-- Added automated checks (GitHub Actions) and weekly dependency updates (Dependabot).
+- Updated Electron to 45.8.2 and other dependencies, including a security fix in node-forge.
 
 ## 2.1.1
 
