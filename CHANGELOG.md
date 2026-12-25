@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.1.3
+
+- Fixed: an oversized or malformed message from a device on your network could stop the hub with a "JavaScript error"
+  window. Now only the connection that sent it is closed.
+- Fixed: when an iPhone or iPad had no saved copy of the page and couldn't reach the hub, Safari showed "Returned response is
+  null". It now shows what to check, with buttons to try again or set up the certificate.
+- Text sent from an iPhone or iPad is limited to 500,000 characters, the same as on computers. Longer text stays in the box.
+
 ## 2.1.2
 
 - Fixed: a malformed message or connection request from another device on the network could freeze the hub

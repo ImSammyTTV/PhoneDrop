@@ -127,7 +127,8 @@ export async function startHub({
           return;
         }
         res.writeHead(200, { ...CORS, 'Content-Type': 'application/octet-stream', 'Content-Length': stat.size });
-        fs.createReadStream(file).pipe(res);
+        // The file can be dropped between the check above and opening it.
+        fs.createReadStream(file).on('error', () => res.destroy()).pipe(res);
       });
       return;
     }
@@ -217,6 +218,9 @@ export async function startHub({
   const wss = new WebSocketServer({ noServer: true, maxPayload: MAX_MESSAGE_BYTES });
 
   wss.on('connection', (ws, req) => {
+    // Oversized or malformed frames end up here; ws then closes that connection.
+    // Without a listener they would be uncaught exceptions in the main process.
+    ws.on('error', () => {});
     const roomId = new URL(req.url, 'http://localhost').searchParams.get('room') || '';
     if (!/^[a-f0-9]{64}$/.test(roomId)) {
       ws.close(1008, 'invalid room');

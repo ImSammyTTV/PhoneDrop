@@ -2,6 +2,7 @@ import { deriveSecrets, seal, unseal, sealBytes, unsealBytes, newId } from '/sha
 import { connectPreferred, hubCandidates, httpBase } from '/shared/connect.js';
 
 const MAX_FILE_BYTES = 100 * 1024 * 1024; // matches the hub's limit
+const MAX_CHARS = 500_000; // same limit as the computers; the hub drops connections that send too much
 const AUTO_LOAD_BYTES = 8 * 1024 * 1024; // smaller files are fetched as soon as they arrive
 const PROBE_MS = 30_000; // how often to check for home Wi-Fi while on Tailscale
 
@@ -276,12 +277,18 @@ function saveClip(clip) {
 
 // --- Sending ---------------------------------------------------------------------
 
+// Resolves to false if the text wasn't sent, so the box can keep it.
 async function sendText(text) {
-  if (!text.trim()) return;
+  if (!text.trim()) return false;
+  if (text.length > MAX_CHARS) {
+    toast(`That text is too long (limit ${MAX_CHARS.toLocaleString()} characters). Send it as a file instead`);
+    return false;
+  }
   const msg = JSON.stringify({ type: 'clip', id: newId(), ...(await seal(key, { kind: 'text', text, from: device(), fromId: me })) });
   if (connected()) socket.send(msg);
   else outbox.push(msg);
   toast('Sent to your devices');
+  return true;
 }
 
 // Encrypts and uploads with a progress bar (like PhoneDrop 1), then announces it.
@@ -440,8 +447,7 @@ $('f').onchange = async () => {
 
 $('compose').onsubmit = async (e) => {
   e.preventDefault();
-  await sendText($('text').value);
-  $('text').value = '';
+  if (await sendText($('text').value)) $('text').value = '';
 };
 
 $('forget').onclick = () => {
